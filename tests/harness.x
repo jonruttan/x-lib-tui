@@ -13,3 +13,5 @@
 (import x/tui/screen)
 (import tui/border Border)
 (import tui/tile Tile)
+(import tui/bar Bar)
+(import tui/dialog Dialog)

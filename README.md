@@ -13,6 +13,12 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   stacked, then drawn on a `Screen` or written as a string.
 - `tui/border`, class `Border`: the glyphs of each kind of border: `normal`,
   `rounded`, `thick`, `double`, `hidden` and `ascii`.
+- `tui/bar`, class `Bar`: one row across. `Bar line` has a start, a middle
+  and an end; short of room, the end is kept, the start cut with an ellipsis
+  and the middle dropped. `Bar keys` is a strip of keys and what they do.
+- `tui/dialog`, class `Dialog`: a box of text over the screen, answered by a
+  key the application hands it: any key with no choices, a choice's own key
+  with them.
 
 ```x
 (import x/tui/screen)

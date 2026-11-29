@@ -89,6 +89,12 @@
               (#t (Err raise (lit value) "Tile: an alignment is left, right or centre" align))))
      (int- w (%tl-line-width line)))))
 
+; A line's width, its first W cells and N blank cells in a style, for the
+; widgets that lay a line out themselves.
+(def tile-line-width %tl-line-width)
+(def tile-line-take %tl-take)
+(def tile-line-fill %tl-fill)
+
 ; --- tiles ----------------------------------------------------------------
 (def tile-width (fn (_ b) (first b)))
 (def tile-lines (fn (_ b) (first (rest b))))
@@ -290,4 +296,4 @@
         (example "(Tile string (Tile text \"ab\\nc\" 0))" "\"ab\\nc \""))
       (%tl-string tile))))
 
-(provide tui/tile Tile tile-width tile-lines)
+(provide tui/tile Tile tile-width tile-lines tile-line-width tile-line-take tile-line-fill)
