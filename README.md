@@ -22,6 +22,11 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   and Tab move the selection, and Escape cancels. `Dialog confirm` asks a
   yes or no. A key is a symbol naming one or the text typed, as
   `(Term key)` answers and `editor/line` takes.
+- `tui/menu`, class `Menu`: a list of items, one under the cursor. Enter
+  answers the item, or with marking the items a space has marked, up to a
+  limit; the arrows, Page Up, Page Down, Home and End move the cursor, and
+  the list scrolls only when the cursor leaves its rows. `Menu tile` draws
+  it, the cursor's line reversed.
 
 ```x
 (import x/tui/screen)

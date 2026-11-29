@@ -15,3 +15,4 @@
 (import tui/tile Tile)
 (import tui/bar Bar)
 (import tui/dialog Dialog)
+(import tui/menu Menu)
