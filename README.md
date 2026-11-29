@@ -1,0 +1,59 @@
+# x-lib-tui
+
+Terminal widgets for [x-lang](https://github.com/jonruttan/x-lang), written
+in x: styled rectangles of text that are sized, bordered and joined, and the
+widgets drawn with them.
+
+x-lib-tui holds the bundle `tui`. It is a library: it has modules and no
+entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
+
+- `tui/tile`, class `Tile`: a rectangle of styled text, after Lip Gloss. A
+  tile is made from text or from lines of runs, sized to a width and height,
+  padded, given a border, a title and a margin, joined beside others or
+  stacked, then drawn on a `Screen` or written as a string.
+- `tui/border`, class `Border`: the glyphs of each kind of border: `normal`,
+  `rounded`, `thick`, `double`, `hidden` and `ascii`.
+- `tui/bar`, class `Bar`: one row across. `Bar line` has a start, a middle
+  and an end; short of room, the end is kept, the start cut with an ellipsis
+  and the middle dropped. `Bar keys` is a strip of keys and what they do.
+- `tui/dialog`, class `Dialog`: a box of text over the screen, answered by a
+  key the application hands it: any key with no choices, a choice's own key
+  with them.
+
+```x
+(import x/tui/screen)
+(import tui/tile Tile)
+(let ((help (Tile titled (Tile border (Tile pad (Tile text "q  quit\n?  help" 0) 0 1 0 1 0) 'rounded 0)
+                         "Keys" 'left)))
+  (display (Tile string help)))
+```
+
+```
+╭ Keys ───╮
+│ q  quit │
+│ ?  help │
+╰─────────╯
+```
+
+A tile is plain lists, `(WIDTH LINES)` with each line a list of
+`(TEXT STYLE)` runs, so a spec compares one directly.
+
+## Using it
+
+Installed under x's `bundles/` directory, an import of a `tui/` module finds
+it with nothing declared:
+
+```sh
+make install
+```
+
+## Tests
+
+```sh
+make check      # the spec suite, what CI gates on
+make doctest    # the examples the modules' documentation carries
+```
+
+## Licence
+
+MIT No Attribution (MIT-0). See [LICENSE](LICENSE).
