@@ -17,8 +17,11 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   and an end; short of room, the end is kept, the start cut with an ellipsis
   and the middle dropped. `Bar keys` is a strip of keys and what they do.
 - `tui/dialog`, class `Dialog`: a box of text over the screen, answered by a
-  key the application hands it: any key with no choices, a choice's own key
-  with them.
+  key the application hands it. With no choices any key closes it; with
+  them, a choice's own key or Enter on the selected one answers, the arrows
+  and Tab move the selection, and Escape cancels. `Dialog confirm` asks a
+  yes or no. A key is a symbol naming one or the text typed, as
+  `(Term key)` answers and `editor/line` takes.
 
 ```x
 (import x/tui/screen)
