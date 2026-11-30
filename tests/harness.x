@@ -16,3 +16,4 @@
 (import tui/bar Bar)
 (import tui/dialog Dialog)
 (import tui/menu Menu)
+(import tui/meter Meter)

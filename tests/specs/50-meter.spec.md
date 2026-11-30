@@ -8,7 +8,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### ascii: a part's share in whole cells, the rest the track
 
 ```x
-(import tui/meter Meter)
 (list (Tile string (Meter bar 8 4 '((2 0)) 'ascii 0))
       (Tile string (Meter bar 8 4 '((0 0)) 'ascii 0))
       (Tile string (Meter bar 8 4 '((4 0)) 'ascii 0))
@@ -23,7 +22,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### several parts follow one another, each in its own style
 
 ```x
-(import tui/meter Meter)
 (let ((red (Style make () 1 ())) (green (Style make () 2 ())))
   (let ((s (Screen make 1 10)))
     (Tile draw (Meter bar 10 100 (list (list 30 red) (list 25 green)) 'ascii 0) s 0 0)
@@ -37,7 +35,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### block: one part ends in an eighth of a cell
 
 ```x
-(import tui/meter Meter)
 (list (Tile string (Meter bar 4 32 '((8 0)) 'block 0))
       (Tile string (Meter bar 4 32 '((9 0)) 'block 0))
       (Tile string (Meter bar 4 32 '((15 0)) 'block 0))
@@ -50,7 +47,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### the eighth takes the part's foreground and the track's background
 
 ```x
-(import tui/meter Meter)
 (let ((s (Screen make 1 4)))
   (Tile draw (Meter bar 4 32 (list (list 9 (Style make () 2 ()))) 'block (Style make () () 8)) s 0 0)
   (list (Style fg (Screen style-at s 0 0)) (Style fg (Screen style-at s 0 1)) (Style bg (Screen style-at s 0 1))
@@ -62,7 +58,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### another kind is refused
 
 ```x
-(import tui/meter Meter)
 (guard (e (Err label e)) (Meter bar 4 4 '((2 0)) 'dots 0))
 ```
 ---
@@ -73,7 +68,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### a label, the bar in brackets, a text over its end
 
 ```x
-(import tui/meter Meter)
 (list (Tile string (Meter gauge 14 "CPU" 100 '((50 0)) "50%" 'ascii 0))
       (Tile string (Meter gauge 14 "Mem" 100 '((100 0)) "" 'ascii 0))
       (Tile string (Meter gauge 9 "Swp" 100 '((50 0)) "1.2G/8G" 'ascii 0))
@@ -87,7 +81,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### filled from the bottom, one part ending in an eighth
 
 ```x
-(import tui/meter Meter)
 (list (Tile string (Meter column 3 24 '((0 0)) 0))
       (Tile string (Meter column 3 24 '((10 0)) 0))
       (Tile string (Meter column 3 24 '((24 0)) 0))
@@ -102,7 +95,6 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ### rounded down, kept between 0% and 100%
 
 ```x
-(import tui/meter Meter)
 (list (Meter percent 5 12) (Meter percent 12 12) (Meter percent 13 12) (Meter percent -1 12) (Meter percent 9 0))
 ```
 ---

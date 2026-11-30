@@ -27,6 +27,11 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   limit; the arrows, Page Up, Page Down, Home and End move the cursor, and
   the list scrolls only when the cursor leaves its rows. `Menu tile` draws
   it, the cursor's line reversed.
+- `tui/meter`, class `Meter`: amounts of a total, all integers. `Meter bar`
+  is one row, solid cells or htop's `|`, a single part ending in an eighth
+  of a cell; `Meter column` is one cell wide, filled from the bottom;
+  `Meter gauge` is htop's labelled row in brackets; `Meter percent` is a
+  whole percentage.
 
 ```x
 (import x/tui/screen)
