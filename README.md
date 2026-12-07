@@ -32,6 +32,10 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   of a cell; `Meter column` is one cell wide, filled from the bottom;
   `Meter gauge` is htop's labelled row in brackets; `Meter percent` is a
   whole percentage.
+- `tui/look`, class `Look`: the styles and glyphs widgets are drawn with, by
+  name. `Look default` is gum's; `Look ascii` puts ASCII in place of every
+  glyph; `Look with` changes or adds one. An application takes a value with
+  `Look get` and hands it to a widget.
 
 ```x
 (import x/tui/screen)
