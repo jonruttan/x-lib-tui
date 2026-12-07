@@ -12,7 +12,8 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   padded, given a border, a title and a margin, joined beside others or
   stacked, then drawn on a `Screen` or written as a string.
 - `tui/border`, class `Border`: the glyphs of each kind of border: `normal`,
-  `rounded`, `thick`, `double`, `hidden` and `ascii`.
+  `rounded`, `thick`, `double`, `hidden` and `ascii`, and where lines
+  inside one meet it or each other.
 - `tui/bar`, class `Bar`: one row across. `Bar line` has a start, a middle
   and an end; short of room, the end is kept, the start cut with an ellipsis
   and the middle dropped. `Bar keys` is a strip of keys and what they do.
@@ -36,6 +37,10 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   name. `Look default` is gum's; `Look ascii` puts ASCII in place of every
   glyph; `Look with` changes or adds one. An application takes a value with
   `Look get` and hands it to a widget.
+- `tui/grid`, class `Grid`: rows of text under titled columns, drawn as gum
+  draws a table, in a look. One that picks moves a cursor as Menu does and
+  answers the row under it to Enter; one that does not scrolls. A column
+  that does not fit is dropped, and those after it.
 
 ```x
 (import x/tui/screen)

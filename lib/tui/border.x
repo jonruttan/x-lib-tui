@@ -29,6 +29,16 @@
            (#t (self kind (rest l))))))
 (def %bd-names (fn (self l) (match ((eq? l ()) ()) (#t (pair (first (first l)) (self (rest l)))))))
 (def border-glyphs (fn (_ kind) (%bd-find kind %bd-kinds)))
+; Where lines inside a border meet it or each other: down from the top,
+; up from the bottom, in from the left, in from the right, and crossing.
+(def %bd-joins
+  (list (pair (lit normal)  (list "┬" "┴" "├" "┤" "┼"))
+        (pair (lit rounded) (list "┬" "┴" "├" "┤" "┼"))
+        (pair (lit thick)   (list "┳" "┻" "┣" "┫" "╋"))
+        (pair (lit double)  (list "╦" "╩" "╠" "╣" "╬"))
+        (pair (lit hidden)  (list " " " " " " " " " "))
+        (pair (lit ascii)   (list "+" "+" "+" "+" "+"))))
+(def border-joins (fn (_ kind) (%bd-find kind %bd-joins)))
 
 (def-class Border ()
   (doc "The glyphs a border is drawn with, by kind."
@@ -40,10 +50,15 @@
         (returns LIST "Eight strings")
         (example "(Border named 'ascii)" "(\"+\" \"-\" \"+\" \"|\" \"|\" \"+\" \"-\" \"+\")"))
       (border-glyphs kind))
+    (method joins (self (param kind SYMBOL "A kind from (Border kinds)"))
+      (doc "KIND's five glyphs where lines inside a border meet it or each other, each one cell wide: down from the top, up from the bottom, in from the left, in from the right, and crossing. Raises a label 'value for a kind there is not."
+        (returns LIST "Five strings")
+        (example "(Border joins 'rounded)" "(\"┬\" \"┴\" \"├\" \"┤\" \"┼\")"))
+      (border-joins kind))
     (method kinds (self)
       (doc "The kinds of border there are."
         (returns LIST "Symbols")
         (example "(Border kinds)" "('normal 'rounded 'thick 'double 'hidden 'ascii)"))
       (%bd-names %bd-kinds))))
 
-(provide tui/border Border border-glyphs)
+(provide tui/border Border border-glyphs border-joins)
