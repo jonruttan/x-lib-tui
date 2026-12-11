@@ -6,3 +6,6 @@
 (dialect he)
 
 (requires-release "v0.68.0")
+
+; tui/filter's query is editor/line's Line.
+(requires-bundle "editor" "v0.3.0" "jonruttan/x-lib-editor")

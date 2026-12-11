@@ -19,3 +19,4 @@
 (import tui/meter Meter)
 (import tui/look Look)
 (import tui/grid Grid)
+(import tui/filter Filter)
