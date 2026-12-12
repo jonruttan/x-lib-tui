@@ -13,7 +13,8 @@
 ; The default is gum's, read from its options.go files: 212 for the cursor,
 ; a selection, a match and the pager's border, 99 for headers, 230 on 212
 ; and 254 on 235 for confirm's buttons, 240 for faint text, 241 for help,
-; 237 for line numbers, a rounded border, and choose's "> ", "✓ " and "• ".
+; 237 for line numbers, a rounded border, choose's "> ", "✓ " and "• ", and
+; filter's prompt "> " and placeholder "Filter...".
 ; The selection is bold, as bubbles' table draws it.  confirm's prompt is
 ; #7571F9; a style holds 0-255, and that colour's nearest in the 6x6x6 cube
 ; (levels 0 95 135 175 215 255: 117 -> 135, 113 -> 95, 249 -> 255) is
@@ -39,7 +40,9 @@
         (list (lit cursor-mark)  "> ")
         (list (lit mark)         "✓ ")
         (list (lit unmark)       "• ")
-        (list (lit ellipsis)     "…")))
+        (list (lit ellipsis)     "…")
+        (list (lit prompt-mark)  "> ")
+        (list (lit placeholder)  "Filter...")))
 ; What (Look ascii) puts in place: every glyph is ASCII.
 (def %lk-ascii
   (list (list (lit border)   (lit ascii))
@@ -74,7 +77,7 @@
     (see default) (see ascii) (see get) (see with) (see names))
   (static
     (method default (self)
-      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number and border-style are styles; border is a border kind; cursor-mark, mark, unmark and ellipsis are glyphs."
+      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number and border-style are styles; border is a border kind; cursor-mark, mark, unmark, ellipsis and prompt-mark are glyphs; placeholder is a text."
         (returns LIST "A look")
         (example "(Look get (Look default) 'mark)" "\"✓ \"")
         (example "(Style fg (Look get (Look default) 'cursor))" "212"))

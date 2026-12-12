@@ -5,7 +5,9 @@ in x: styled rectangles of text that are sized, bordered and joined, and the
 widgets drawn with them.
 
 x-lib-tui holds the bundle `tui`. It is a library: it has modules and no
-entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
+entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`, and
+on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
+`editor/line` for a query typed.
 
 - `tui/tile`, class `Tile`: a rectangle of styled text, after Lip Gloss. A
   tile is made from text or from lines of runs, sized to a width and height,
@@ -41,6 +43,12 @@ entry. It draws on x-lang's own `x/tui`: `Screen`, `Style` and `Width`.
   draws a table, in a look. One that picks moves a cursor as Menu does and
   answers the row under it to Enter; one that does not scrolls. A column
   that does not fit is dropped, and those after it.
+- `tui/filter`, class `Filter`: a list narrowed by a query typed above it,
+  as gum's filter. The query is x-lib-editor's `editor/line` Line, so it is
+  edited as x-lang's own lines are. Its characters match a label in order,
+  either case; unbroken runs come first. The arrows and pages move the
+  cursor, Tab marks, Enter answers, and `Filter draw!` puts the query and
+  the list on a `Screen`.
 
 ```x
 (import x/tui/screen)

@@ -27,7 +27,7 @@ A Look holds the styles and glyphs widgets are drawn with, by name.
 (Look names (Look default))
 ```
 ---
-    ('cursor 'selected 'header 'prompt 'button 'button-off 'faint 'match 'help 'line-number 'border 'border-style 'cursor-mark 'mark 'unmark 'ellipsis)
+    ('cursor 'selected 'header 'prompt 'button 'button-off 'faint 'match 'help 'line-number 'border 'border-style 'cursor-mark 'mark 'unmark 'ellipsis 'prompt-mark 'placeholder)
 
 ## ascii
 
@@ -53,7 +53,7 @@ A Look holds the styles and glyphs widgets are drawn with, by name.
           (%length (Look names m)))))
 ```
 ---
-    ("→ " 230 "> " 17)
+    ("→ " 230 "> " 19)
 
 ### a name not there raises
 
