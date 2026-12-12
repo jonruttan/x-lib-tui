@@ -49,6 +49,11 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
   either case; unbroken runs come first. The arrows and pages move the
   cursor, Tab marks, Enter answers, and `Filter draw!` puts the query and
   the list on a `Screen`.
+- `tui/scrollbar`, class `Scrollbar`: where the view is in what it scrolls.
+  `Scrollbar column` is one cell wide, `Scrollbar row` one line high; the
+  thumb is the share in view, in whole cells, at an end only when the view
+  is. With nothing to scroll the bar is blank. Its glyphs and styles come
+  from a look.
 
 ```x
 (import x/tui/screen)
