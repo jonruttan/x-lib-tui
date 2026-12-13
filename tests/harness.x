@@ -21,3 +21,4 @@
 (import tui/grid Grid)
 (import tui/filter Filter)
 (import tui/scrollbar Scrollbar)
+(import tui/spinner Spinner)

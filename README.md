@@ -54,6 +54,10 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
   thumb is the share in view, in whole cells, at an end only when the view
   is. With nothing to scroll the bar is blank. Its glyphs and styles come
   from a look.
+- `tui/spinner`, class `Spinner`: a frame that turns while something runs,
+  bubbles' twelve kinds at their own rates. It keeps no clock: `Spinner
+  frame` is the frame a given number of milliseconds in, and `Spinner line`
+  is that frame, padded to the kind's widest, before a title.
 
 ```x
 (import x/tui/screen)
