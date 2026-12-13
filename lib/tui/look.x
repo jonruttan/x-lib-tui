@@ -16,7 +16,10 @@
 ; 237 for line numbers, a rounded border, choose's "> ", "✓ " and "• ", and
 ; filter's prompt "> " and placeholder "Filter...".  gum draws no
 ; scrollbar: its thumb is the cursor's 212 and its track line numbers' 237.
-; spin's spinner is dot in 212 (spin/options.go).
+; spin's spinner is dot in 212 (spin/options.go).  gum draws no tree
+; either: its branches are Lip Gloss's (tree/enumerator.go), each with the
+; cell after it that the renderer pads, unstyled; the ascii ones are
+; tree(1)'s --charset=ascii.
 ; The selection is bold, as bubbles' table draws it.  confirm's prompt is
 ; #7571F9; a style holds 0-255, and that colour's nearest in the 6x6x6 cube
 ; (levels 0 95 135 175 215 255: 117 -> 135, 113 -> 95, 249 -> 255) is
@@ -52,7 +55,12 @@
         (list (lit scroll-thumb-style) (Style make () 212 ()))
         (list (lit scroll-track-style) (Style make () 237 ()))
         (list (lit spinner)            (lit dot))
-        (list (lit spinner-style)      (Style make () 212 ()))))
+        (list (lit spinner-style)      (Style make () 212 ()))
+        (list (lit tree-branch)        "├── ")
+        (list (lit tree-last)          "└── ")
+        (list (lit tree-indent)        "│   ")
+        (list (lit tree-space)         "    ")
+        (list (lit tree-style)         0)))
 ; What (Look ascii) puts in place: every glyph is ASCII.
 (def %lk-ascii
   (list (list (lit border)   (lit ascii))
@@ -63,7 +71,10 @@
         (list (lit scroll-track)     "|")
         (list (lit scroll-thumb-row) "#")
         (list (lit scroll-track-row) "-")
-        (list (lit spinner)          (lit line))))
+        (list (lit spinner)          (lit line))
+        (list (lit tree-branch)      "|-- ")
+        (list (lit tree-last)        "`-- ")
+        (list (lit tree-indent)      "|   ")))
 
 (def %lk-get
   (fn (self l name)
@@ -92,13 +103,13 @@
     (see default) (see ascii) (see get) (see with) (see names))
   (static
     (method default (self)
-      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number, border-style, scroll-thumb-style, scroll-track-style and spinner-style are styles; border is a border kind; spinner is a kind (tui/spinner); cursor-mark, mark, unmark, ellipsis, prompt-mark, scroll-thumb, scroll-track, scroll-thumb-row and scroll-track-row are glyphs; placeholder is a text."
+      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number, border-style, scroll-thumb-style, scroll-track-style, spinner-style and tree-style are styles; border is a border kind; spinner is a kind (tui/spinner); cursor-mark, mark, unmark, ellipsis, prompt-mark, scroll-thumb, scroll-track, scroll-thumb-row, scroll-track-row, tree-branch, tree-last, tree-indent and tree-space are glyphs; placeholder is a text."
         (returns LIST "A look")
         (example "(Look get (Look default) 'mark)" "\"✓ \"")
         (example "(Style fg (Look get (Look default) 'cursor))" "212"))
       %lk-default)
     (method ascii (self (param look LIST "A look"))
-      (doc "LOOK with every glyph ASCII: an ascii border, \"* \" and \"- \" for the marks, \"...\" for the ellipsis, \"#\" for a scrollbar's thumb, \"|\" and \"-\" for its track, the line spinner. Its styles are LOOK's."
+      (doc "LOOK with every glyph ASCII: an ascii border, \"* \" and \"- \" for the marks, \"...\" for the ellipsis, \"#\" for a scrollbar's thumb, \"|\" and \"-\" for its track, the line spinner, \"|-- \", \"`-- \" and \"|   \" for a tree. Its styles are LOOK's."
         (returns LIST "A look")
         (example "(Look get (Look ascii (Look default)) 'ellipsis)" "\"...\"")
         (example "(Look get (Look ascii (Look default)) 'border)" "'ascii"))
