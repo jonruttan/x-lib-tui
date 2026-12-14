@@ -58,6 +58,10 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
   bubbles' twelve kinds at their own rates. It keeps no clock: `Spinner
   frame` is the frame a given number of milliseconds in, and `Spinner line`
   is that frame, padded to the kind's widest, before a title.
+- `tui/tree`, class `Tree`: nodes under nodes, drawn as Lip Gloss draws a
+  tree. A node is `(LABEL CHILD ...)`. `Tree tile` draws it; `Tree rows`
+  gives the same lines as prefix, label and path, for a widget with a
+  cursor to show.
 
 ```x
 (import x/tui/screen)
