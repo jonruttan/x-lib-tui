@@ -42,7 +42,10 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
 - `tui/grid`, class `Grid`: rows of text under titled columns, drawn as gum
   draws a table, in a look. One that picks moves a cursor as Menu does and
   answers the row under it to Enter; one that does not scrolls. A column
-  that does not fit is dropped, and those after it.
+  that does not fit is dropped, and those after it. A cell is a text or
+  styled runs. `Grid plain` is drawn as htop draws its table: no border,
+  the titles and the cursor filled edge to edge, the last column to the
+  edge, and `Grid mark!` names the column whose title stands out.
 - `tui/filter`, class `Filter`: a list narrowed by a query typed above it,
   as gum's filter. The query is x-lib-editor's `editor/line` Line, so it is
   edited as x-lang's own lines are. Its characters match a label in order,

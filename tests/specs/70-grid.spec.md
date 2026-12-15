@@ -110,6 +110,78 @@ a screen, a line a row.
 ---
     (0 0 ("a"))
 
+## cells of runs
+
+### a cell's runs keep their styles
+
+```x
+(let ((g (Grid make '(("n" () left)) (list (list (list (list "ab" (Style make () 1 ())) (list "c" (Style make () 2 ()))))) #f))
+      (s (Screen make 5 7)))
+  (Tile draw (Grid tile g 7 5 (Look default)) s 0 0)
+  (list (Screen row-text s 3) (Style fg (Screen style-at s 3 2)) (Style fg (Screen style-at s 3 4))))
+```
+---
+    ("│ abc │" 1 2)
+
+## a plain grid
+
+### no border, a cell between columns, the last column to the edge
+
+```x
+(let ((p (Look with (Look with (Look default) 'header 0) 'selected 0))
+      (g (Grid plain '(("PID" 5 right) ("S" 1 left) ("Command" () left))
+                     '(("1" "R" "init") ("42" "S" "a long command")) #f)))
+  (Tile string (Grid tile g 16 4 p)))
+```
+---
+    "  PID S Command \n    1 R init    \n   42 S a long …\n                "
+
+### a column that does not fit is dropped, and those after it
+
+```x
+(let ((p (Look with (Look default) 'header 0))
+      (g (Grid plain '(("PID" 5 right) ("S" 1 left) ("Command" () left)) '(("1" "R" "init")) #f)))
+  (list (Tile string (Grid tile g 8 2 p))
+        (Tile string (Grid tile g 6 2 p))
+        (Tile string (Grid tile g 4 1 p))))
+```
+---
+    ("  PID S \n    1 R " "  PID \n    1 " "    ")
+
+### the titles, the marked column and the cursor's row in the look's styles
+
+```x
+(let ((l (Look with (Look with (Look with (Look default) 'header (Style make () 0 2))
+                               'header-mark (Style make () 0 6))
+                    'selected (Style make () 0 4)))
+      (g (Grid plain '(("A" 2 left) ("B" () left))
+                     (list (list "x" (list (list "R" (Style make () 2 ())))) (list "y" "z")) #t))
+      (s (Screen make 3 6)))
+  (Grid mark! g 1)
+  (Tile draw (Grid tile g 6 3 l) s 0 0)
+  (let ((before (list (Screen row-text s 0) (Screen row-text s 1)
+                      (Style bg (Screen style-at s 0 0)) (Style bg (Screen style-at s 0 2))
+                      (Style bg (Screen style-at s 0 3)) (Style bg (Screen style-at s 0 5))
+                      (Style bg (Screen style-at s 1 0)) (Style bg (Screen style-at s 1 3)))))
+    (Grid key g 'down 3)
+    (Tile draw (Grid tile g 6 3 l) s 0 0)
+    (list before (Style fg (Screen style-at s 1 3)) (null? (Style bg (Screen style-at s 1 3)))
+          (Style bg (Screen style-at s 2 0)) (Grid cursor g))))
+```
+---
+    (("A  B  " "x  R  " 2 2 6 6 4 4) 2 #t 4 1)
+
+### its rows take every line but the first
+
+```x
+(let ((g (Grid plain '(("n" () left)) '(("a") ("b") ("c") ("d")) #t)))
+  (list (do (Grid key g 'page-down 3) (list (Grid cursor g) (Grid top g)))
+        (do (Grid key g 'end 3) (list (Grid cursor g) (Grid top g)))
+        (Grid key g 'enter 3)))
+```
+---
+    ((2 1) (3 2) ("d"))
+
 ## border joins
 
 ### where lines meet, by kind

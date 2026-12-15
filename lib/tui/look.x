@@ -60,7 +60,8 @@
         (list (lit tree-last)          "└── ")
         (list (lit tree-indent)        "│   ")
         (list (lit tree-space)         "    ")
-        (list (lit tree-style)         0)))
+        (list (lit tree-style)         0)
+        (list (lit header-mark)        (Style make (lit (bold)) 212 ()))))
 ; What (Look ascii) puts in place: every glyph is ASCII.
 (def %lk-ascii
   (list (list (lit border)   (lit ascii))
@@ -103,7 +104,7 @@
     (see default) (see ascii) (see get) (see with) (see names))
   (static
     (method default (self)
-      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number, border-style, scroll-thumb-style, scroll-track-style, spinner-style and tree-style are styles; border is a border kind; spinner is a kind (tui/spinner); cursor-mark, mark, unmark, ellipsis, prompt-mark, scroll-thumb, scroll-track, scroll-thumb-row, scroll-track-row, tree-branch, tree-last, tree-indent and tree-space are glyphs; placeholder is a text."
+      (doc "gum's look: cursor, selected, header, prompt, button, button-off, faint, match, help, line-number, border-style, scroll-thumb-style, scroll-track-style, spinner-style, tree-style and header-mark are styles; border is a border kind; spinner is a kind (tui/spinner); cursor-mark, mark, unmark, ellipsis, prompt-mark, scroll-thumb, scroll-track, scroll-thumb-row, scroll-track-row, tree-branch, tree-last, tree-indent and tree-space are glyphs; placeholder is a text."
         (returns LIST "A look")
         (example "(Look get (Look default) 'mark)" "\"✓ \"")
         (example "(Style fg (Look get (Look default) 'cursor))" "212"))
