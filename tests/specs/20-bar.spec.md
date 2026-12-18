@@ -54,3 +54,29 @@ A Bar answers a tile one line high.  The cases read it back as a string.
 ```
 ---
     ("q quit  ? help  F5 tree   " "q quit  ? help  " "q quit    " "    ")
+
+## htop's strip
+
+### a key and its label meet, pairs meet; whole pairs that fit
+
+```x
+(let ((pairs '(("F1" "Help  ") ("F3" "Search") ("F10" "Quit  "))))
+  (list (Tile string (Bar strip 25 pairs 0 0))
+        (Tile string (Bar strip 20 pairs 0 0))
+        (Tile string (Bar strip 7 pairs 0 0))))
+```
+---
+    ("F1Help  F3SearchF10Quit  " "F1Help  F3Search    " "       ")
+
+### a key in its style, the label and the cells after in theirs
+
+```x
+(let ((k (Style make () 7 ())) (l (Style make () () 6)) (s (Screen make 1 10)))
+  (Tile draw (Bar strip 10 '(("F1" "Help")) k l) s 0 0)
+  (list (Screen row-text s 0)
+        (Style fg (Screen style-at s 0 1)) (null? (Style bg (Screen style-at s 0 1)))
+        (null? (Style fg (Screen style-at s 0 2))) (Style bg (Screen style-at s 0 2))
+        (Style bg (Screen style-at s 0 9))))
+```
+---
+    ("F1Help    " 7 #t #t 6 6)

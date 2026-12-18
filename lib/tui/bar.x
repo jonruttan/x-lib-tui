@@ -14,7 +14,7 @@
 ; stay in view, a position or a count.  A cell parts two parts that meet.
 ;
 ; (Bar keys) is a strip of keys and what they do, as many whole pairs as
-; fit.
+; fit; (Bar strip) is htop's, a key and its label with nothing between.
 
 (module tui/bar)
 (import x/type/class)
@@ -60,12 +60,13 @@
                 (%br-append c
                   (%br-append (tile-line-fill (int- (int- w rw) (int+ at cw)) style) r)))))
           (#t (%br-append l (%br-append (tile-line-fill (int- (int- w rw) lw) style) r))))))))
-; A pair's runs, a cell between the key and what it does.
+; A pair's runs, SEP between the key and what it does.
 (def %br-pair
-  (fn (_ p key-style label-style)
-    (list (list (first p) key-style) (list (%str-concat (list " " (first (rest p)))) label-style))))
+  (fn (_ p key-style label-style sep)
+    (list (list (first p) key-style) (list (%str-concat (list sep (first (rest p)))) label-style))))
+; As many whole pairs as fit in W, SEP in each and BETWEEN cells between.
 (def %br-keys
-  (fn (_ w pairs key-style label-style)
+  (fn (_ w pairs key-style label-style sep between)
     ((fn (go ps line used)
        (match
          ((eq? ps ()) (list w (list (%br-append line (tile-line-fill (int- w used) label-style)))))
@@ -76,14 +77,14 @@
                                   (%br-append line (%br-append (tile-line-fill gap label-style) runs))
                                   (int+ used n)))))
                  (int+ gap (tile-line-width runs))))
-              (%br-pair (first ps) key-style label-style)
-              (match ((int< 0 used) 2) (#t 0))))))
+              (%br-pair (first ps) key-style label-style sep)
+              (match ((int< 0 used) between) (#t 0))))))
      pairs () 0)))
 
 (def-class Bar ()
   (doc "One row across: a line with a start, a middle and an end, or a strip of keys and what they do. Each answers a tile (tui/tile) one line high."
     (example "(Tile string (Bar line 12 \"a\" () \"z\" 0))" "\"a          z\"")
-    (see line) (see keys))
+    (see line) (see keys) (see strip))
   (static
     (method line (self (param w INTEGER "Cells") (param left ANY "The start part: text, (TEXT STYLE) runs, or nil")
                        (param centre ANY "The middle part") (param right ANY "The end part")
@@ -100,6 +101,14 @@
         (returns LIST "A tile one line high")
         (example "(Tile string (Bar keys 16 '((\"q\" \"quit\") (\"?\" \"help\")) 0 0))" "\"q quit  ? help  \"")
         (example "(Tile string (Bar keys 10 '((\"q\" \"quit\") (\"?\" \"help\")) 0 0))" "\"q quit    \""))
-      (%br-keys w pairs key-style label-style))))
+      (%br-keys w pairs key-style label-style " " 2))
+    (method strip (self (param w INTEGER "Cells") (param pairs LIST "(KEY LABEL) pairs of text")
+                        (param key-style INTEGER "Style (x/tui/style) of a key")
+                        (param label-style INTEGER "Style of what a key does, and of the cells after the pairs"))
+      (doc "htop's strip, W cells wide: each key then what it does, with nothing between them or between pairs; a label's own spaces part one pair from the next. As many whole pairs as fit, from the first."
+        (returns LIST "A tile one line high")
+        (example "(Tile string (Bar strip 18 '((\"F1\" \"Help  \") (\"F3\" \"Search\")) 0 0))" "\"F1Help  F3Search  \"")
+        (example "(Tile string (Bar strip 12 '((\"F1\" \"Help  \") (\"F3\" \"Search\")) 0 0))" "\"F1Help      \""))
+      (%br-keys w pairs key-style label-style "" 0))))
 
 (provide tui/bar Bar)
