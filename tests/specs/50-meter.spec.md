@@ -76,6 +76,43 @@ A Meter shows amounts of a total as a bar.  Every amount is an integer.
 ---
     ("CPU[||||  50%]" "Mem[|||||||||]" "Swp[1.2G]" "Task")
 
+### the text takes the style of the bar under it
+
+```x
+(let ((red (Style make () 1 ())) (s (Screen make 1 14)))
+  (Tile draw (Meter gauge 14 "CPU" 100 (list (list 80 red)) "50%" 'ascii 0) s 0 0)
+  (list (Screen row-text s 0)
+        (Style fg (Screen style-at s 0 9)) (Style fg (Screen style-at s 0 10))
+        (null? (Style fg (Screen style-at s 0 11))) (null? (Style fg (Screen style-at s 0 12)))))
+```
+---
+    ("CPU[||||||50%]" 1 1 #t #t)
+
+### block: over the eighth, the part's foreground and the track's background
+
+```x
+(let ((red (Style make () 1 ())) (track (Style make () () 8)) (s (Screen make 1 14)))
+  (Tile draw (Meter gauge 14 "CPU" 100 (list (list 80 red)) "50%" 'block track) s 0 0)
+  (list (Screen row-text s 0)
+        (Style fg (Screen style-at s 0 10)) (null? (Style bg (Screen style-at s 0 10)))
+        (Style fg (Screen style-at s 0 11)) (Style bg (Screen style-at s 0 11))
+        (null? (Style fg (Screen style-at s 0 12))) (Style bg (Screen style-at s 0 12))))
+```
+---
+    ("CPU[██████50%]" 1 #t 1 8 #t 8)
+
+### a label of runs keeps their styles
+
+```x
+(let ((cyan (Style make () 6 ())) (s (Screen make 1 10)))
+  (Tile draw (Meter gauge 10 (list (list "C" cyan) (list "PU" 0)) 100 '((50 0)) "" 'ascii 0) s 0 0)
+  (list (Screen row-text s 0)
+        (Style fg (Screen style-at s 0 0)) (null? (Style fg (Screen style-at s 0 1)))
+        (Tile string (Meter gauge 3 '(("C" 0) ("PU" 0)) 100 '((50 0)) "" 'ascii 0))))
+```
+---
+    ("CPU[||   ]" 6 #t "CPU")
+
 ## a column
 
 ### filled from the bottom, one part ending in an eighth
