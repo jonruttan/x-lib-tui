@@ -18,13 +18,14 @@
 ; smoothly; with more parts each takes whole cells, the boundaries rounded
 ; down.  (Meter column) is one cell wide and filled from the bottom the
 ; same way, with U+2581 to U+2587.  (Meter gauge) is htop's row: a label,
-; the bar in brackets, and a text over the bar's end.
+; the bar in brackets, and a text over the bar's end, each of its cells in
+; the style of the bar's cell under it.
 
 (module tui/meter)
 (import x/type/class)
 (import x/tui/style)
-(import x/tui/width text-width text-cut)
-(import tui/tile Tile tile-lines tile-line-take)
+(import x/tui/width text-width text-cut text-cut-start text-pad)
+(import tui/tile Tile tile-line-width)
 
 (import x/core/doors int* int+ int- int/ int% int< int=)
 (def %mt-cvt (prim-ref (lit convert) (lit to)))
@@ -91,20 +92,42 @@
              (match ((%mt-one? parts) (%mt-smooth w total (first parts) style))
                     (#t (%mt-whole w total parts "█" style))))
            (#t (Err raise (lit value) "Meter: a kind is block or ascii" kind)))))
+; RUNS of a bar from cell POS, with SHOWN, TW cells wide, laid over its
+; cells from AT: each of its cells in the style of the bar's cell under it.
+(def %mt-over
+  (fn (self runs pos at shown tw)
+    (match ((eq? runs ()) ())
+           (#t ((fn (_ r end)
+                  (match ((int< at end)
+                           ((fn (_ from)
+                              (%mt-append
+                                (match ((int< pos from) (list (list (text-cut (first r) (int- from pos)) (first (rest r)))))
+                                       (#t ()))
+                                (pair (list (text-pad (text-cut-start shown (int- tw (int- from at))) (int- end from) (lit left))
+                                            (first (rest r)))
+                                      (self (rest runs) end at shown tw))))
+                            (match ((int< pos at) at) (#t pos))))
+                         (#t (pair r (self (rest runs) end at shown tw)))))
+                (first runs) (int+ pos (text-width (first (first runs)))))))))
+; A label as runs: text in STYLE, or runs as they are.
+(def %mt-label (fn (_ label style) (match ((str? label) (list (list label style))) (#t label))))
+(def %mt-label-width (fn (_ label) (match ((str? label) (text-width label)) (#t (tile-line-width label)))))
 (def %mt-gauge
   (fn (_ w label total parts text kind style)
     ((fn (_ inner)
        (Tile size
          (Tile lines
            (list
-             (match ((int< inner 1) (list (list label style)))
+             (match ((int< inner 1) (%mt-label label style))
                     (#t ((fn (_ shown)
-                           (%mt-append (list (list label style) (list "[" style))
-                             (%mt-append (tile-line-take (%mt-bar-line inner total parts kind style) (int- inner (text-width shown)))
-                               (list (list shown style) (list "]" style)))))
+                           (%mt-append (%mt-label label style)
+                             (pair (list "[" style)
+                               (%mt-append (%mt-over (%mt-bar-line inner total parts kind style) 0
+                                                     (int- inner (text-width shown)) shown (text-width shown))
+                                 (list (list "]" style))))))
                          (text-cut text inner))))))
          w 1 (lit left) (lit top)))
-     (int- (int- w (text-width label)) 2))))
+     (int- (int- w (%mt-label-width label)) 2))))
 
 ; --- up --------------------------------------------------------------------
 ; Row B from the bottom of one part's column filled to E eighths.
@@ -147,14 +170,15 @@
         (example "(Tile string (Meter bar 8 4 '((1 0) (2 0)) 'ascii 0))" "\"||||||  \"")
         (example "(Tile string (Meter bar 4 16 '((9 0)) 'block 0))" "\"██▎ \""))
       (list w (list (%mt-bar-line w total parts kind style))))
-    (method gauge (self (param w INTEGER "Cells") (param label STRING "The label before the bar")
+    (method gauge (self (param w INTEGER "Cells") (param label ANY "The label before the bar: text, or a line of (TEXT STYLE) runs")
                         (param total INTEGER "The whole") (param parts LIST "(AMOUNT STYLE) parts")
                         (param text STRING "Text over the bar's end, \"\" for none")
                         (param kind SYMBOL "block or ascii")
-                        (param style INTEGER "Style of the label, the brackets, the text and the track"))
-      (doc "htop's row, W cells wide: LABEL, then the bar of PARTS of TOTAL between brackets, TEXT over the bar's end. With no room for a bar, LABEL alone, cut at W."
+                        (param style INTEGER "Style of a text label, the brackets and the track"))
+      (doc "htop's row, W cells wide: LABEL, then the bar of PARTS of TOTAL between brackets, TEXT over the bar's end. A cell of TEXT over a part takes the part's style, over the track STYLE. With no room for a bar, LABEL alone, cut at W."
         (returns LIST "A tile one line high")
-        (example "(Tile string (Meter gauge 14 \"CPU\" 100 '((50 0)) \"50%\" 'ascii 0))" "\"CPU[||||  50%]\""))
+        (example "(Tile string (Meter gauge 14 \"CPU\" 100 '((50 0)) \"50%\" 'ascii 0))" "\"CPU[||||  50%]\"")
+        (example "(Tile string (Meter gauge 10 '((\"M\" 0) (\"em\" 0)) 100 '((50 0)) \"\" 'ascii 0))" "\"Mem[||   ]\""))
       (%mt-gauge w label total parts text kind style))
     (method column (self (param h INTEGER "Lines") (param total INTEGER "The whole")
                          (param parts LIST "(AMOUNT STYLE) parts, drawn from the bottom up")
