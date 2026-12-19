@@ -18,7 +18,8 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
   inside one meet it or each other.
 - `tui/bar`, class `Bar`: one row across. `Bar line` has a start, a middle
   and an end; short of room, the end is kept, the start cut with an ellipsis
-  and the middle dropped. `Bar keys` is a strip of keys and what they do.
+  and the middle dropped. `Bar keys` is a strip of keys and what they do;
+  `Bar strip` is htop's, a key and its label with nothing between.
 - `tui/dialog`, class `Dialog`: a box of text over the screen, answered by a
   key the application hands it. With no choices any key closes it; with
   them, a choice's own key or Enter on the selected one answers, the arrows
