@@ -14,7 +14,8 @@
 ;
 ; It holds no screen and reads no key.  The application hands each key to
 ; (Menu key), with the rows the menu is drawn on, and draws what
-; (Menu tile) answers.  A key is one as x/repl/term's (Term key) answers
+; (Menu tile) answers, in a look (tui/look).  A key is one as
+; x/repl/term's (Term key) answers
 ; it: enter answers, escape, interrupt and abort cancel, up, down,
 ; page-up, page-down, home and end move the cursor, and a space marks the
 ; item under it.
@@ -25,8 +26,9 @@
 (module tui/menu)
 (import x/type/class)
 (import x/type/vector)
-(import x/tui/style)
+(import x/tui/width text-width text-cut)
 (import tui/tile tile-line-width tile-line-take tile-line-fill)
+(import tui/look Look)
 
 (import x/core/doors int+ int- int< int= obj-make obj-ref obj-set!)
 (def %mn-vector ((prim-ref (lit type) (lit of)) (Vector make 0 ())))
@@ -105,37 +107,51 @@
       (#t ()))))
 
 ; --- drawing ---------------------------------------------------------------
-(def %mn-reverse (fn (_ style) (Style with style (lit (reverse)))))
+
+(def %mn-max (fn (_ a b) (match ((int< a b) b) (#t a))))
+(def %mn-spaces (fn (self n) (match ((int< n 1) "") (#t (%str-concat (list " " (self (int- n 1))))))))
 (def %mn-label (fn (_ label) (match ((str? label) (list (list label 0))) (#t label))))
-; LINE in at most W cells, an ellipsis for what is cut.
+
+; LINE in at most W cells, MARK for what is cut.
 (def %mn-elide
-  (fn (_ line w)
+  (fn (_ line w mark)
     (match ((int< w 1) ())
-           ((int< w (tile-line-width line)) (%mn-append (tile-line-take line (int- w 1)) (list (list "…" 0))))
+           ((int< w (tile-line-width line))
+             (%mn-append (tile-line-take line (%mn-max (int- w (text-width mark)) 0)) (list (list (text-cut mark w) 0))))
            (#t line))))
+
+; LINE with each unstyled run in STYLE, as tui/filter draws its cursor's line.
 (def %mn-restyle
-  (fn (self line) (match ((eq? line ()) ()) (#t (pair (list (first (first line)) (%mn-reverse (first (rest (first line))))) (self (rest line)))))))
-; Item K's line, W cells: its mark when marks are shown, its label, the
-; cursor's reversed to the edge.
+  (fn (self line style)
+    (match ((eq? line ()) ())
+           (#t (pair (match ((int= (first (rest (first line))) 0) (list (first (first line)) style)) (#t (first line)))
+                     (self (rest line) style))))))
+
+; Item K's line, W cells: the look's mark or as many blanks when marks are
+; shown, its label, the look's ellipsis for what is cut; the cursor's line
+; in the look's selected style to the edge.
 (def %mn-line
-  (fn (_ m item k w)
-    ((fn (_ line)
-       ((fn (_ room)
-          (match ((int= k (%mn-get m 2)) (%mn-append (%mn-restyle line) (tile-line-fill room (%mn-reverse 0))))
-                 (#t (%mn-append line (tile-line-fill room 0)))))
-        (int- w (tile-line-width line))))
-     (%mn-elide
-       (match ((%mn-marking? m)
-                (pair (list (match ((%mn-in? k (%mn-get m 4)) "✓ ") (#t "  ")) 0) (%mn-label (first item))))
-              (#t (%mn-label (first item))))
-       w))))
+  (fn (_ m item k w look)
+    (def style (match ((int= k (%mn-get m 2)) (Look get look (lit selected))) (#t 0)))
+    (def mark (Look get look (lit mark)))
+    (def line
+      (%mn-restyle
+        (%mn-elide
+          (match ((%mn-marking? m)
+                   (pair (list (match ((%mn-in? k (%mn-get m 4)) mark) (#t (%mn-spaces (text-width mark)))) 0)
+                         (%mn-label (first item))))
+                 (#t (%mn-label (first item))))
+          w (Look get look (lit ellipsis)))
+        style))
+    (%mn-append line (tile-line-fill (int- w (tile-line-width line)) style))))
+
 (def %mn-tile
-  (fn (_ m w rows)
+  (fn (_ m w rows look)
     ((fn (go items k left)
        (match ((int< left 1) ())
               ((eq? items ()) (pair (tile-line-fill w 0) (go () k (int- left 1))))
               ((int< k (%mn-get m 3)) (go (rest items) (int+ k 1) left))
-              (#t (pair (%mn-line m (first items) k w) (go (rest items) (int+ k 1) (int- left 1))))))
+              (#t (pair (%mn-line m (first items) k w look) (go (rest items) (int+ k 1) (int- left 1))))))
      (%mn-get m 0) 0 rows)))
 
 (def-class Menu ()
@@ -182,10 +198,11 @@
       (%mn-put! menu 0 items)
       (%mn-put! menu 4 ())
       (%mn-show! menu (%mn-get menu 2) rows))
-    (method tile (self (param menu VECTOR "A menu") (param w INTEGER "Cells") (param rows INTEGER "Rows"))
-      (doc "MENU as a tile W cells by ROWS lines: an item a line from the first shown, one too long cut with an ellipsis, the cursor's line reversed to the edge; with marking, a check mark before a marked item and two cells before the rest."
+    (method tile (self (param menu VECTOR "A menu") (param w INTEGER "Cells") (param rows INTEGER "Rows")
+                       (param look LIST "A look (tui/look)"))
+      (doc "MENU as a tile W cells by ROWS lines in LOOK: an item a line from the first shown, one too long cut with the look's ellipsis, the cursor's line in its selected style to the edge, a run with a style of its own keeping it; with marking, the look's mark before a marked item and as many blanks before the rest."
         (returns LIST "A tile")
-        (example "(Tile height (Menu tile (Menu make '((\"one\" 1) (\"two\" 2)) ()) 6 3))" "3"))
-      (list w (%mn-tile menu w rows)))))
+        (example "(Tile height (Menu tile (Menu make '((\"one\" 1) (\"two\" 2)) ()) 6 3 (Look default)))" "3"))
+      (list w (%mn-tile menu w rows look)))))
 
 (provide tui/menu Menu)
