@@ -30,7 +30,8 @@ on [x-lib-editor](https://github.com/jonruttan/x-lib-editor)'s
   answers the item, or with marking the items a space has marked, up to a
   limit; the arrows, Page Up, Page Down, Home and End move the cursor, and
   the list scrolls only when the cursor leaves its rows. `Menu tile` draws
-  it, the cursor's line reversed.
+  it in a look: the cursor's line in its selected style, its mark and its
+  ellipsis.
 - `tui/meter`, class `Meter`: amounts of a total, all integers. `Meter bar`
   is one row, solid cells or htop's `|`, a single part ending in an eighth
   of a cell; `Meter column` is one cell wide, filled from the bottom;

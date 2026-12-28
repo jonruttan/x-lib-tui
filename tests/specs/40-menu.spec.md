@@ -3,7 +3,8 @@
 
 A Menu is a list of items answered by keys.  It reads no key itself: each
 case hands it one, with the rows it is drawn on.  `shown` draws a menu on a
-screen and answers each row's text and whether its first cell is reversed.
+screen in a look whose selected style is reversed, and answers each row's
+text and whether its last cell is reversed.
 
 ## picking one
 
@@ -109,13 +110,13 @@ screen and answers each row's text and whether its first cell is reversed.
 
 ## the tile
 
-### an item a line from the first shown, the cursor's line reversed to the edge
+### an item a line from the first shown, the cursor's line in the selected style to the edge
 
 ```x
 (def shown
   (fn (_ m w rows)
     (let ((s (Screen make rows w)))
-      (Tile draw (Menu tile m w rows) s 0 0)
+      (Tile draw (Menu tile m w rows (Look with (Look default) 'selected (Style make '(reverse) () ()))) s 0 0)
       (%map (fn (_ r) (list (Screen row-text s r) (Style has? (Screen style-at s r (- w 1)) 'reverse)))
             (List range 0 rows)))))
 (let ((m (Menu make '(("one" 1) ("two" 2) ("three" 3) ("four" 4)) 0)))
@@ -131,23 +132,37 @@ screen and answers each row's text and whether its first cell is reversed.
 (def shown
   (fn (_ m w rows)
     (let ((s (Screen make rows w)))
-      (Tile draw (Menu tile m w rows) s 0 0)
+      (Tile draw (Menu tile m w rows (Look with (Look default) 'selected (Style make '(reverse) () ()))) s 0 0)
       (%map (fn (_ r) (Screen row-text s r)) (List range 0 rows)))))
 (shown (Menu make '(("a long label" 1) ("b" 2)) 0) 6 3)
 ```
 ---
     ("a lon…" "b     " "      ")
 
-### with marking, a check mark before a marked item and two cells before the rest
+### with marking, the mark before a marked item and as many blanks before the rest; a styled run keeps its style
 
 ```x
 (let ((m (Menu make (list (list "one" 1) (list (list (list "two" (Style make '(bold) () ()))) 2)) ())))
   (Menu key m 'down 5) (Menu key m " " 5)
   (let ((s (Screen make 2 7)))
-    (Tile draw (Menu tile m 7 2) s 0 0)
+    (Tile draw (Menu tile m 7 2 (Look with (Look default) 'selected (Style make '(reverse) () ()))) s 0 0)
     (list (Screen row-text s 0) (Screen row-text s 1)
           (Style has? (Screen style-at s 1 2) 'bold) (Style has? (Screen style-at s 1 2) 'reverse)
-          (Style has? (Screen style-at s 0 2) 'reverse))))
+          (Style has? (Screen style-at s 1 0) 'reverse) (Style has? (Screen style-at s 0 0) 'reverse))))
 ```
 ---
-    ("  one  " "✓ two  " #t #t #f)
+    ("  one  " "✓ two  " #t #f #t #f)
+
+### the look's mark, ellipsis and selected style
+
+```x
+(let ((m (Menu make '(("one" 1) ("a long label" 2)) ()))
+      (look (Look ascii (Look default))))
+  (Menu key m 'down 5) (Menu key m " " 5)
+  (let ((s (Screen make 2 8)))
+    (Tile draw (Menu tile m 8 2 look) s 0 0)
+    (list (Screen row-text s 0) (Screen row-text s 1)
+          (Style fg (Screen style-at s 1 7)) (null? (Style fg (Screen style-at s 0 7))))))
+```
+---
+    ("  one   " "* a l..." 212 #t)
